@@ -1,23 +1,32 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable,} from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { listarUsuarios } from '../services/usuariosService';
 
 export default function ConsultaUsuariosScreen() {
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
-    { id: '3', nombre: 'Carlos Gonzalez', edad: 25 },
-    
-  ];
+  const [usuarios, setUsuarios] = useState([]);
+
+  const cargarUsuarios = async () => {
+    const resultado = await listarUsuarios();
+    if (resultado.ok) {
+      setUsuarios(resultado.datos);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      cargarUsuarios();
+    }, [])
+  );
 
   const renderTarjeta = ({ item }) => (
     
     <Pressable
       onPress={()=>router.push({pathname:'/detalle',
-                                params:{id:item.id, 
+                                params:{id:String(item.id), 
                                         nombre:item.nombre, 
-                                        edad:item.edad}
+                                        edad:String(item.edad)}
       })}
     >
 
@@ -42,10 +51,15 @@ export default function ConsultaUsuariosScreen() {
 
       <FlatList
         data={usuarios}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderTarjeta}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 20 }}
+        ListEmptyComponent={
+          <Text style={styles.vacio}>
+            No hay usuarios registrados en SQLite.
+          </Text>
+        }
       />
 
     </SafeAreaView>
@@ -100,6 +114,13 @@ const styles = StyleSheet.create({
   info: {
     fontSize: 16,
     color: '#4B5563',
+  },
+
+  vacio: {
+    textAlign: 'center',
+    fontSize: 16,
+    color: '#6B7280',
+    marginTop: 40,
   },
 
 });

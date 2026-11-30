@@ -1,14 +1,28 @@
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet, Alert,} from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
+import { actualizarUsuario as actualizarUsuarioService } from '../services/usuariosService';
 
 
 export default function ActualizarUsuarioScreen() {
 
-  const actualizarUsuario=()=>{}
-  const params= useLocalSearchParams();
-  const [nombre,setNombre] = useState (params.nombre);
-  const [edad,setEdad] = useState (params.edad);
+  const params = useLocalSearchParams();
+  const [nombre, setNombre] = useState(String(params.nombre ?? ''));
+  const [edad, setEdad] = useState(String(params.edad ?? ''));
+  const [error, setError] = useState('');
+
+  const actualizarUsuario = async () => {
+    const resultado = await actualizarUsuarioService(params.id, nombre, edad);
+
+    if (!resultado.ok) {
+      setError(resultado.mensaje);
+      Alert.alert('Validación', resultado.mensaje);
+      return;
+    }
+
+    setError('');
+    router.replace('/consulta');
+  };
 
 
   return (
@@ -42,6 +56,10 @@ export default function ActualizarUsuarioScreen() {
           placeholder="Edad"
           keyboardType="numeric"
         />
+
+        {error !== '' && (
+          <Text style={styles.mensajeError}>{error}</Text>
+        )}
 
         <Pressable
           style={styles.boton}
@@ -109,6 +127,14 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+
+  mensajeError: {
+    color: '#DC2626',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 12,
+    fontWeight: '600',
   },
 
 });

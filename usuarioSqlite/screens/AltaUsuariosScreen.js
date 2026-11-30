@@ -1,9 +1,29 @@
 import React, { useState } from 'react';
-import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,} from 'react-native';
+import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,Alert,} from 'react-native';
+import { crearUsuario } from '../services/usuariosService';
 
 export default function App() {
   const [nombre, setNombre] = useState('');
   const [edad, setEdad] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [esError, setEsError] = useState(false);
+
+  const handleAgregar = async () => {
+    const resultado = await crearUsuario(nombre, edad);
+
+    if (!resultado.ok) {
+      setEsError(true);
+      setMensaje(resultado.mensaje);
+      Alert.alert('Validación', resultado.mensaje);
+      return;
+    }
+
+    setEsError(false);
+    setMensaje(`Usuario "${resultado.usuario.nombre}" guardado en SQLite.`);
+    setNombre('');
+    setEdad('');
+    Alert.alert('Éxito', `Usuario "${resultado.usuario.nombre}" registrado correctamente.`);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -29,7 +49,13 @@ export default function App() {
           onChangeText={setEdad}
         />
 
-        <Pressable style={styles.boton}>
+        {mensaje !== '' && (
+          <Text style={esError ? styles.mensajeError : styles.mensajeExito}>
+            {mensaje}
+          </Text>
+        )}
+
+        <Pressable style={styles.boton} onPress={handleAgregar}>
           <Text style={styles.textoBoton}>
             Agregar Usuario
           </Text>
@@ -97,6 +123,22 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
+  },
+
+  mensajeError: {
+    color: '#DC2626',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 12,
+    fontWeight: '600',
+  },
+
+  mensajeExito: {
+    color: '#16A34A',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 12,
+    fontWeight: '600',
   },
 
 });
