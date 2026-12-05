@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { PantallaBase, Logo, Moneda, Seccion, Ficha, colores, Icono } from '../components';
+import { useNavigation } from '../navigation';
 
 const servicios = [
   { id: 'html', title: 'Introduccion a HTML' },
@@ -9,18 +10,19 @@ const servicios = [
 
 const categorias = ['CODING', 'MATHS', 'IDIOMAS'];
 const accesos = [
-  'Explorar servicios',
-  'Mis servicios',
-  'Categorias',
-  'Mi perfil',
-  'Mis creditos',
-  'Favoritos',
-  'Solicitudes',
-  'Intercambios',
-  'Administracion',
+  ['Explorar servicios', 'ServiciosScreen', { modo: 'explorar' }],
+  ['Mis servicios', 'ServiciosScreen', { modo: 'mios' }],
+  ['Categorias', 'CategoriasScreen'],
+  ['Mi perfil', 'PerfilScreen'],
+  ['Mis creditos', 'CreditosScreen'],
+  ['Favoritos', 'FavoritosScreen'],
+  ['Solicitudes', 'SolicitudesScreen'],
+  ['Intercambios', 'IntercambiosScreen'],
+  ['Administracion', 'DashboardScreen'],
 ];
 
 export default function HomeScreen() {
+  const { navegar } = useNavigation();
   const fila = { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' };
 
   return (
@@ -71,12 +73,12 @@ export default function HomeScreen() {
       <View style={s.seccion}>
         <Seccion titulo="Menú de interfaces" />
         <View style={s.lista}>
-          {accesos.map((texto) => (
-            <View key={texto} style={s.tarjeta}>
+          {accesos.map(([texto, pantalla, params]) => (
+            <Pressable key={texto} accessibilityRole="button" onPress={() => navegar(pantalla, params)} style={s.tarjeta}>
               <Text style={s.tarjetaTitulo}>{texto}</Text>
-              <Text style={s.tarjetaDetalle}>Vista de muestra</Text>
+              <Text style={s.tarjetaDetalle}>Abrir</Text>
               <Text style={s.flecha}>›</Text>
-            </View>
+            </Pressable>
           ))}
         </View>
       </View>

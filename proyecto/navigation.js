@@ -1,17 +1,39 @@
-import { createContext, useContext } from 'react';
+import { useRouter, useSegments } from 'expo-router';
+import { rutas } from './rutas';
 
-const NavigationContext = createContext(null);
+const rutaDe = (pantalla) => {
+  const ruta = rutas[pantalla];
+  if (!ruta) throw new Error(`No hay ruta para "${pantalla}". Agregala en rutas.js`);
+  return ruta;
+};
 
-export const NavigationProvider = ({ value, children }) => (
-  <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>
-);
-
+// Misma API que antes (navegar, reemplazar, regresar...), pero ahora sobre Expo Router.
 export const useNavigation = () => {
-  const navigation = useContext(NavigationContext);
+  const router = useRouter();
+  const segments = useSegments();
+  const enTabs = segments[0] === '(tabs)';
 
-  if (!navigation) {
-    throw new Error('useNavigation debe usarse dentro de NavigationProvider.');
-  }
+  const navegar = (pantalla, parametros = {}) =>
+    router.push({ pathname: rutaDe(pantalla), params: parametros });
 
-  return navigation;
+  // "Reemplazar" = volver a esa pantalla si ya esta en la pila, o abrirla si no.
+  const reemplazar = (pantalla, parametros = {}) => {
+    const destino = { pathname: rutaDe(pantalla), params: parametros };
+    if (router.dismissTo) router.dismissTo(destino);
+    else router.replace(destino);
+  };
+
+  const regresar = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  const irAlInicio = () => router.replace('/home');
+  const cerrarSesion = () => router.replace('/login');
+
+  return {
+    navegar,
+    reemplazar,
+    regresar,
+    irAlInicio,
+    cerrarSesion,
+    enTabs,
+    puedeRegresar: !enTabs && router.canGoBack(),
+  };
 };
