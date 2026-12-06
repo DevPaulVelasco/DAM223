@@ -8,7 +8,7 @@ export default function MenuScreen() {
   const { navegar } = useNavigation();
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.contenido}>
         <Text style={styles.titulo}>Menú de interfaces</Text>
         <Text style={styles.subtitulo}>Selecciona una vista para mostrarla</Text>

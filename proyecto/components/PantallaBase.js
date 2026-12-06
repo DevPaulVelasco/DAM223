@@ -1,16 +1,17 @@
 import { View, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Encabezado } from './Encabezado';
-import { BarraInferior } from './BarraInferior';
 import { Icono } from './Icono';
 import { colores } from './tema';
 import { useNavigation } from '../navigation';
 
-export const PantallaBase = ({ titulo, derecha, iconos, children }) => {
-  const { puedeRegresar, regresar } = useNavigation();
+// La barra inferior ahora la dibuja <Tabs> en app/(tabs)/_layout.js, por eso ya no se usa aqui.
+// (se acepta la prop "iconos" para no romper las screens que todavia la mandan)
+export const PantallaBase = ({ titulo, derecha, children }) => {
+  const { puedeRegresar, regresar, enTabs } = useNavigation();
 
   return (
-    <SafeAreaView style={s.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={s.container} edges={enTabs ? ['top'] : ['top', 'bottom']}>
       {titulo || derecha || puedeRegresar ? (
         <View style={s.header}>
           <View style={[s.titulo, !(titulo || puedeRegresar) && s.tituloVacio]}>
@@ -21,13 +22,12 @@ export const PantallaBase = ({ titulo, derecha, iconos, children }) => {
             )}
             {titulo ? <Encabezado texto={titulo} /> : null}
           </View>
-          <View pointerEvents="none">{derecha}</View>
+          <View>{derecha}</View>
         </View>
       ) : null}
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={s.contenido} showsVerticalScrollIndicator={false}>
-        <View pointerEvents="none">{children}</View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={s.contenido} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {children}
       </ScrollView>
-      <BarraInferior iconos={iconos} />
     </SafeAreaView>
   );
 };

@@ -10,14 +10,14 @@ export const PantallaAuth = ({ children }) => {
   return (
     <SafeAreaView style={s.container} edges={['top', 'bottom']}>
       <View style={s.tarjeta}>
-        <ScrollView contentContainerStyle={s.contenido}>
+        <ScrollView contentContainerStyle={s.contenido} keyboardShouldPersistTaps="handled">
           {puedeRegresar && (
             <Pressable onPress={regresar} accessibilityRole="button" style={s.volver}>
               <Text style={s.textoVolver}>‹  Regresar</Text>
             </Pressable>
           )}
           <View style={s.logo}><Logo tam={40} /></View>
-          <View pointerEvents="none">{children}</View>
+          <View>{children}</View>
         </ScrollView>
       </View>
     </SafeAreaView>
